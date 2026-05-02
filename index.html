@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إيداع أوراق الإجابة</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap');
+        
+        * {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .welcome {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .welcome h1 {
+            font-size: 3rem;
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+        
+        .welcome p {
+            font-size: 1.5rem;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: #3b82f6;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .form-section {
+            display: none;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #374151;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .upload-area {
+            border: 3px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background-color: #f0f9ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: #dbeafe;
+        }
+        
+        .uploaded-photos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .photo-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .photo-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .photo-item .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .submit-btn {
+            background: #10b981;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto 0;
+            transition: transform 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .thank-you {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .thank-you h2 {
+            font-size: 2.5rem;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+        
+        .thank-you p {
+            font-size: 1.5rem;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+        
+        .submitted-info {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: right;
+        }
+        
+        .submitted-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+        
+        .submitted-info p {
+            margin-bottom: 10px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="welcome">
+            <h1>اهلا شكرًا لتلبية الطلب</h1>
+            <p>لطفا قم بالضغط هنا</p>
+            <button class="btn" onclick="showForm()">ابدأ الآن</button>
+        </div>
+
+        <!-- Main Form -->
+        <div id="mainForm" class="form-section">
+            <h2 style="text-align: center; margin-bottom: 30px; font-size: 2rem;">نظام إيداع أوراق الإجابة</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: #6b7280;">طلب: أوراق التلميذ جمعة مهدي في امتحان البكالوريا التجريبي</p>
+            
+            <div class="form-group">
+                <label>اسم المعلم:</label>
+                <input type="text" id="teacherName" placeholder="أدخل اسمك الكامل">
+            </div>
+            
+            <div class="form-group">
+                <label>صور تم إلتقاطها لورقة إجابتي:</label>
+                <div class="upload-area" id="uploadArea">
+                    <i style="font-size: 3rem; color: #9ca3af; margin-bottom: 15px;">📷</i>
+                    <p style="font-size: 1.2rem; color: #6b7280; margin-bottom: 15px;">اسحب الصور هنا أو انقر لاختيارها</p>
+                    <button class="btn" onclick="document.getElementById('photoUpload').click()">اختر الصور</button>
+                </div>
+                <input type="file" id="photoUpload" class="file-input" multiple accept="image/*">
+                <div id="uploadedPhotos" class="uploaded-photos"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>ملاحظات عامة و توجيهات:</label>
+                <textarea id="generalNotes" rows="4" placeholder="أدخل الملاحظات والتوجيهات هنا..."></textarea>
+            </div>
+            
+            <button class="submit-btn" onclick="submitForm()">
+                <i style="margin-right: 10px;">📤</i>
+                إضغط هنا للإرسال
+            </button>
+        </div>
+
+        <!-- Thank You Screen -->
+        <div id="thankYouScreen" class="thank-you">
+            <h2>✅ مهدي يشكركم على الإلتفاتة</h2>
+            <p>كان عامًا رائعا</p>
+            <p>جزاكم الله خيرًا</p>
+            
+            <div class="submitted-info">
+                <h3>المعلومات المرسلة:</h3>
+                <p><strong>اسم المعلم:</strong> <span id="submittedTeacherName"></span></p>
+                <p><strong>عدد الصور:</strong> <span id="submittedPhotoCount"></span></p>
+                <p><strong>الملاحظات:</strong></p>
+                <div id="submittedNotes" style="background: white; padding: 10px; border-radius: 5px; margin-top: 5px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedImages = [];
+
+        function showForm() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('mainForm').style.display = 'block';
+        }
+
+        function showThankYou() {
+            document.getElementById('mainForm').style.display = 'none';
+            document.getElementById('thankYouScreen').style.display = 'block';
+            
+            // Display submitted information
+            const teacherName = document.getElementById('teacherName').value;
+            const photoCount = uploadedImages.length;
+            const notes = document.getElementById('generalNotes').value;
+            
+            document.getElementById('submittedTeacherName').textContent = teacherName || 'لم يتم الإدخال';
+            document.getElementById('submittedPhotoCount').textContent = photoCount + (photoCount === 0 ? ' (لم يتم رفع أي صور)' : '');
+            document.getElementById('submittedNotes').textContent = notes || 'لم يتم إدخال أي ملاحظات';
+        }
+
+        function addPhotoToPreview(imageSrc, fileName) {
+            const photoDiv = document.createElement('div');
+            photoDiv.className = 'photo-item';
+            photoDiv.innerHTML = `
+                <img src="${imageSrc}" alt="${fileName}">
+                <button class="delete-btn" onclick="removePhoto(this)">×</button>
+            `;
+            document.getElementById('uploadedPhotos').appendChild(photoDiv);
+            uploadedImages.push(imageSrc);
+        }
+
+        function removePhoto(button) {
+            button.parentElement.remove();
+            uploadedImages = uploadedImages.filter(src => {
+                return !button.parentElement.querySelector('img').src.includes(src);
+            });
+        }
+
+        // Photo upload functionality
+        const photoUpload = document.getElementById('photoUpload');
+        const uploadArea = document.getElementById('uploadArea');
+
+        photoUpload.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        addPhotoToPreview(e.target.result, file.name);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = Array.from(e.dataTransfer.files);
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        addPhotoToPreview(e.target.result, file.name);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        function submitForm() {
+            const teacherName = document.getElementById('teacherName').value;
+            
+            if (!teacherName.trim()) {
+                alert('يرجى إدخال اسم المعلم');
+                return;
+            }
+            
+            // Allow submission even if no photos are uploaded
+            console.log('Form submitted:', {
+                teacherName,
+                generalNotes: document.getElementById('generalNotes').value,
+                photos: uploadedImages.length,
+                photoData: uploadedImages
+            });
+            
+            showThankYou();
+        }
+    </script>
+</body>
+</html>
